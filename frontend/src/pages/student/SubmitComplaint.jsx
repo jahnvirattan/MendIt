@@ -26,6 +26,7 @@ function readPhotoAsDataUrl(file) {
 
 function SubmitComplaint() {
   const [showSimilarity, setShowSimilarity] = useState(false);
+  const [similarComplaints, setSimilarComplaints] = useState([]);
   const [formData, setFormData] = useState({
     title: "",
     category: "",
@@ -44,17 +45,14 @@ function SubmitComplaint() {
       [e.target.name]: e.target.value,
     });
   };
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setShowSimilarity(true);
-    return;
-
+  const submitComplaint = async () => {
     const studentId = getStudentId();
 
     if (!studentId) {
       alert("Please log in again before submitting a complaint.");
       return;
     }
+
     if (photo) {
       const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
 
@@ -108,8 +106,52 @@ function SubmitComplaint() {
       });
 
       setPhoto(null);
+
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
+      }
+    } catch (error) {
+      alert(error.message || "Unable to connect to the server.");
+    }
+  };
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const studentId = getStudentId();
+    if (!studentId) {
+      alert("Please log in again before submitting a complaint.");
+      return;
+    }
+    try {
+      const response = await fetch(
+        "http://localhost:8080/api/student/complaints/check-similarity",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            studentId: Number(studentId),
+            title: formData.title,
+            description: formData.description,
+            category: formData.category,
+            building: formData.building,
+            floor: formData.floor,
+            roomOrArea: formData.location,
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Could not check similar complaints.");
+      }
+
+      if (data.hasSimilarComplaints) {
+        setSimilarComplaints(data.similarComplaints);
+        setShowSimilarity(true);
+      } else {
+        await submitComplaint();
       }
     } catch (error) {
       alert(error.message || "Unable to connect to the server.");
@@ -296,13 +338,39 @@ function SubmitComplaint() {
       </div>
       {showSimilarity && (
         <ComplaintSimilarity
-          onDifferentIssue={() => setShowSimilarity(false)}
-          onUpvote={(complaintId) => {
-            console.log("Upvoted complaint:", complaintId);
+          similarComplaints={similarComplaints}
+          onClose={() => setShowSimilarity(false)}
+          onDifferentIssue={async () => {
+            setShowSimilarity(false);
+            await submitComplaint();
+          }}
+          onUpvote={async (complaintId) => {
+            const studentId = getStudentId();
+
+            const response = await fetch(
+              "http://localhost:8080/api/student/complaints/upvote",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  complaintId: Number(complaintId),
+                  studentId: Number(studentId),
+                }),
+              },
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+              throw new Error(data.message || "Unable to upvote complaint.");
+            }
+
+            return data.upvotes;
           }}
         />
       )}
-      ;
     </div>
   );
 }

@@ -17,7 +17,8 @@ public class StudentComplaintHandler {
 
     private final StudentComplaintHistory complaintHistory =
             new StudentComplaintHistory();
-
+        // Complaint similarity detection service
+        private final ComplaintSimilarityService similarityService = new ComplaintSimilarityService();
     private final ObjectMapper mapper = new ObjectMapper();
 
     private final ComplaintPhotoStorage photoStorage =
@@ -145,6 +146,90 @@ public class StudentComplaintHandler {
                         "success", false,
                         "message", "Unable to save the complaint photo."
                 ));
+        }
+    }
+        // Check for similar existing complaints before submission
+    public void handleSimilarityCheck(HttpExchange exchange)
+            throws IOException {
+
+        // Allow only POST requests
+        if (!exchange.getRequestMethod().equalsIgnoreCase("POST")) {
+            sendResponse(exchange, 405, Map.of(
+                    "success", false,
+                    "message", "Method not allowed."
+            ));
+            return;
+        }
+
+        try {
+            // Read complaint details sent by the frontend
+            Map<String, Object> request = mapper.readValue(
+                    exchange.getRequestBody(),
+                    new TypeReference<Map<String, Object>>() {}
+            );
+
+            int studentId = Integer.parseInt(
+                    String.valueOf(request.get("studentId"))
+            );
+
+            String title = getText(request, "title");
+            String description = getText(request, "description");
+            String category = getText(request, "category");
+            String building = getText(request, "building");
+            String floor = getText(request, "floor");
+            String roomOrArea = getText(request, "roomOrArea");
+
+            // Validate required details
+            if (studentId <= 0
+                    || title.isEmpty()
+                    || description.isEmpty()
+                    || category.isEmpty()
+                    || building.isEmpty()
+                    || roomOrArea.isEmpty()) {
+
+                sendResponse(exchange, 400, Map.of(
+                        "success", false,
+                        "message", "Please provide all required complaint details."
+                ));
+                return;
+            }
+
+            // Create a temporary complaint object for comparison
+            StudentComplaint complaint = new StudentComplaint(
+                    studentId,
+                    title,
+                    description,
+                    category,
+                    building,
+                    floor.isEmpty() ? null : floor,
+                    roomOrArea,
+                    null
+            );
+
+            // Find similar complaints using the similarity service
+            List<Map<String, Object>> similarComplaints =
+                    similarityService.findSimilarComplaints(complaint);
+
+            // Send matching complaints back to the frontend
+            sendResponse(exchange, 200, Map.of(
+                    "success", true,
+                    "hasSimilarComplaints", !similarComplaints.isEmpty(),
+                    "similarComplaints", similarComplaints
+            ));
+
+        } catch (NumberFormatException e) {
+            sendResponse(exchange, 400, Map.of(
+                    "success", false,
+                    "message", "Student ID must be a valid number."
+            ));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            sendResponse(exchange, 500, Map.of(
+                    "success", false,
+                    "message", "Unable to check similar complaints."
+            ));
         }
     }
 

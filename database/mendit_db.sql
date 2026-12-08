@@ -195,3 +195,28 @@ VALUES
     (2, 3, 4, 'The lights are working properly now.'),
 
     (3, 5, 5, 'The area was cleaned the same day.');
+
+-- =========================================
+-- 7. COMPLAINT UPVOTES TABLE
+-- =========================================
+-- Stores student upvotes for existing complaints.
+-- Allows students to support complaints they are also facing.
+
+CREATE TABLE IF NOT EXISTS complaint_upvotes (
+    upvote_id INT NOT NULL AUTO_INCREMENT,
+    complaint_id INT NOT NULL,
+    student_id INT NOT NULL,
+    upvoted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (upvote_id),
+
+    UNIQUE (complaint_id, student_id),
+
+    FOREIGN KEY (complaint_id)
+        REFERENCES complaints(complaint_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (student_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+);

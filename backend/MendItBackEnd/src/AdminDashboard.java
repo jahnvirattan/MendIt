@@ -1,6 +1,12 @@
 
-import java.sql.*;
-import java.util.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class AdminDashboard {
 
@@ -54,9 +60,19 @@ public class AdminDashboard {
 
         Connection con = DBConnection.getConnection();
 
-        String sql = "SELECT complaint_id, title, category, building, " +
-                "floor, room_or_area, priority, status " +
-                "FROM complaints ORDER BY submitted_at DESC LIMIT 5";
+        String sql =""" 
+                     SELECT c.complaint_id, c.title, c.category, c.building,
+                     c.floor, c.room_or_area, c.priority, c.status,
+                    COUNT(cu.upvote_id) AS upvotes
+                    FROM complaints c
+                    LEFT JOIN complaint_upvotes cu
+                    ON c.complaint_id = cu.complaint_id
+                    GROUP BY c.complaint_id, c.title, c.category, c.building,
+                    c.floor, c.room_or_area, c.priority, c.status,
+                    c.submitted_at
+                    ORDER BY c.submitted_at DESC
+                    LIMIT 5
+                    """;
 
         PreparedStatement ps = con.prepareStatement(sql);
         ResultSet rs = ps.executeQuery();
@@ -81,6 +97,7 @@ public class AdminDashboard {
             complaint.put("location", location);
             complaint.put("priority", rs.getString("priority"));
             complaint.put("status", rs.getString("status"));
+            complaint.put("upvotes", rs.getInt("upvotes"));
 
             complaints.add(complaint);
         }

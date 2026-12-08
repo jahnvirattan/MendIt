@@ -32,6 +32,10 @@ public class Api implements HttpHandler {
     // Admin complaint management
     private final ComplaintHandler complaintHandler = new ComplaintHandler();
 
+    // Complaint upvote handler
+private final ComplaintUpvoteHandler complaintUpvoteHandler =
+        new ComplaintUpvoteHandler();
+
     // Convert Java data into JSON
     private final ObjectMapper mapper = new ObjectMapper();
 
@@ -159,7 +163,22 @@ public class Api implements HttpHandler {
             studentComplaintHandler.handleFeedbackSubmit(exchange);
             return;
         }
+// STUDENT COMPLAINT UPVOTE
+if (method.equalsIgnoreCase("POST")
+        && path.equals("/api/student/complaints/upvote")) {
 
+    // Handle the upvote request
+    complaintUpvoteHandler.handleUpvote(exchange);
+    return;
+}
+        // STUDENT COMPLAINT SIMILARITY CHECK
+        if (method.equalsIgnoreCase("POST")
+                && path.equals("/api/student/complaints/check-similarity")) {
+
+            // Check for existing similar complaints
+            studentComplaintHandler.handleSimilarityCheck(exchange);
+            return;
+        }
         // ADMIN DASHBOARD STATISTICS
         if (method.equalsIgnoreCase("GET")
                 && path.equals("/api/admin/dashboard")) {

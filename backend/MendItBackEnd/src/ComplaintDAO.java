@@ -1,6 +1,12 @@
 
-import java.sql.*;
-import java.util.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class ComplaintDAO {
 
@@ -10,11 +16,17 @@ public class ComplaintDAO {
         List<Map<String, Object>> complaints = new ArrayList<>();
 
         String sql = """
-                SELECT c.*, u.full_name AS student_name
-                FROM complaints c
-                LEFT JOIN users u ON c.student_id = u.user_id
-                ORDER BY c.submitted_at DESC
-                """;
+       SELECT c.*, u.full_name AS student_name,
+               COALESCE(uv.upvotes, 0) AS upvotes
+        FROM complaints c
+        LEFT JOIN users u ON c.student_id = u.user_id
+        LEFT JOIN (
+            SELECT complaint_id, COUNT(*) AS upvotes
+            FROM complaint_upvotes
+            GROUP BY complaint_id
+        ) uv ON c.complaint_id = uv.complaint_id
+        ORDER BY c.submitted_at DESC
+        """;
 
         try (
                 Connection con = DBConnection.getConnection();
@@ -33,6 +45,7 @@ public class ComplaintDAO {
                 complaint.put("room", rs.getString("room_or_area"));
                 complaint.put("priority", rs.getString("priority"));
                 complaint.put("status", rs.getString("status"));
+                complaint.put("upvotes", rs.getInt("upvotes"));
                 complaint.put("adminNote", rs.getString("admin_note"));
                 complaint.put("floor", rs.getString("floor"));
                 complaint.put("photo_path", rs.getString("photo_path"));

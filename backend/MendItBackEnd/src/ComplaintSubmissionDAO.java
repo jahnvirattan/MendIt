@@ -3,6 +3,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+
 
 public class ComplaintSubmissionDAO {
 
@@ -69,5 +72,61 @@ public class ComplaintSubmissionDAO {
                 return complaintId;
             }
         }
+    }
+        // Fetch existing complaints for similarity detection
+    public List<StudentComplaint> getExistingComplaints(
+            String category,
+            String building,
+            int studentId
+    ) throws SQLException {
+
+        List<StudentComplaint> complaints = new ArrayList<>();
+
+        String sql = """
+                SELECT complaint_id, student_id, title, description,
+                       category, building, floor, room_or_area,
+                       photo_path, priority, status
+                FROM complaints
+                WHERE category = ?
+                  AND building = ?
+                  AND status NOT IN ('RESOLVED', 'REJECTED')
+                  AND student_id != ?
+                ORDER BY submitted_at DESC
+                """;
+
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, category);
+            statement.setString(2, building);
+            statement.setInt(3, studentId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+
+                while (rs.next()) {
+
+                    StudentComplaint complaint = new StudentComplaint(
+                            rs.getInt("student_id"),
+                            rs.getString("title"),
+                            rs.getString("description"),
+                            rs.getString("category"),
+                            rs.getString("building"),
+                            rs.getString("floor"),
+                            rs.getString("room_or_area"),
+                            rs.getString("photo_path")
+                    );
+
+                    complaint.setComplaintId(
+                            rs.getInt("complaint_id"));
+
+                    complaint.setPriority(rs.getString("priority"));
+                    complaint.setStatus(rs.getString("status"));
+
+                    complaints.add(complaint);
+                }
+            }
+        }
+
+        return complaints;
     }
 }

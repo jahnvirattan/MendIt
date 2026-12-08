@@ -1,42 +1,39 @@
 import { useState } from "react";
 import "./ComplaintSimilarity.css";
 
-const demoComplaints = [
-  {
-    id: 101,
-    title: "Broken Classroom Fan",
-    category: "Electrical",
-    building: "Academic Block",
-    floor: "2nd Floor",
-    location: "Room 204",
-    description: "The classroom fan is not working properly and needs repair.",
-    status: "Pending",
-    upvotes: 12,
-  },
-];
-
 function ComplaintSimilarity({
-  similarComplaints = demoComplaints,
+  similarComplaints = [],
   onUpvote,
   onDifferentIssue,
+  onClose,
 }) {
   const [upvotedIds, setUpvotedIds] = useState([]);
   const [localCounts, setLocalCounts] = useState({});
+  const [pendingIds, setPendingIds] = useState([]);
 
-  const handleUpvote = (complaint) => {
-    if (upvotedIds.includes(complaint.id)) {
+  // Handle a real backend upvote
+  const handleUpvote = async (complaint) => {
+    const complaintId = complaint.complaintId ?? complaint.id;
+
+    if (upvotedIds.includes(complaintId) || pendingIds.includes(complaintId)) {
       return;
     }
 
-    setUpvotedIds((prev) => [...prev, complaint.id]);
+    setPendingIds((prev) => [...prev, complaintId]);
 
-    setLocalCounts((prev) => ({
-      ...prev,
-      [complaint.id]: (prev[complaint.id] ?? complaint.upvotes) + 1,
-    }));
+    try {
+      const totalUpvotes = await onUpvote(complaintId);
 
-    if (onUpvote) {
-      onUpvote(complaint.id);
+      setUpvotedIds((prev) => [...prev, complaintId]);
+
+      setLocalCounts((prev) => ({
+        ...prev,
+        [complaintId]: totalUpvotes,
+      }));
+    } catch (error) {
+      alert(error.message || "Unable to upvote this complaint.");
+    } finally {
+      setPendingIds((prev) => prev.filter((id) => id !== complaintId));
     }
   };
 
@@ -56,7 +53,7 @@ function ComplaintSimilarity({
           <button
             type="button"
             className="similarity-close"
-            onClick={onDifferentIssue}
+            onClick={onClose}
             aria-label="Close similarity warning"
           >
             <i className="fa-solid fa-xmark"></i>
@@ -78,12 +75,16 @@ function ComplaintSimilarity({
           <h3 className="similarity-section-title">Related Complaints</h3>
 
           {similarComplaints.map((complaint) => {
-            const hasUpvoted = upvotedIds.includes(complaint.id);
+            const complaintId = complaint.complaintId ?? complaint.id;
 
-            const count = localCounts[complaint.id] ?? complaint.upvotes;
+            const hasUpvoted = upvotedIds.includes(complaintId);
+
+            const count = localCounts[complaintId] ?? complaint.upvotes ?? 0;
+
+            const location = complaint.roomOrArea ?? complaint.location;
 
             return (
-              <div className="similarity-complaint-card" key={complaint.id}>
+              <div className="similarity-complaint-card" key={complaintId}>
                 <div className="similarity-card-top">
                   <div>
                     <span className="similarity-category">
@@ -108,7 +109,7 @@ function ComplaintSimilarity({
                   <i className="fa-solid fa-location-dot"></i>
 
                   <span>
-                    {[complaint.building, complaint.floor, complaint.location]
+                    {[complaint.building, complaint.floor, location]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
@@ -133,7 +134,7 @@ function ComplaintSimilarity({
                       hasUpvoted ? "already-upvoted" : ""
                     }`}
                     onClick={() => handleUpvote(complaint)}
-                    disabled={hasUpvoted}
+                    disabled={hasUpvoted || pendingIds.includes(complaintId)}
                   >
                     <i
                       className={`fa-solid ${
@@ -141,7 +142,11 @@ function ComplaintSimilarity({
                       }`}
                     ></i>
 
-                    {hasUpvoted ? "Upvoted" : "Upvote Issue"}
+                    {pendingIds.includes(complaintId)
+                      ? "Saving..."
+                      : hasUpvoted
+                        ? "Upvoted"
+                        : "Upvote Issue"}
                   </button>
                 </div>
               </div>
