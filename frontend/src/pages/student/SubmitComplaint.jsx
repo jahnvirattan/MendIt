@@ -1,12 +1,11 @@
 import { useRef, useState } from "react";
 import "./SubmitComplaint.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
+import ComplaintSimilarity from "../../Components/ComplaintSimilarity";
 
 function getStudentId() {
   try {
-    const student = JSON.parse(
-      sessionStorage.getItem("student") || "null"
-    );
+    const student = JSON.parse(sessionStorage.getItem("student") || "null");
 
     return student?.user_id ?? student?.userId ?? student?.id ?? null;
   } catch {
@@ -18,15 +17,15 @@ function readPhotoAsDataUrl(file) {
     const reader = new FileReader();
 
     reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(
-      new Error("Could not read the selected photo.")
-    );
+    reader.onerror = () =>
+      reject(new Error("Could not read the selected photo."));
 
     reader.readAsDataURL(file);
   });
 }
 
 function SubmitComplaint() {
+  const [showSimilarity, setShowSimilarity] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     category: "",
@@ -47,6 +46,8 @@ function SubmitComplaint() {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setShowSimilarity(true);
+    return;
 
     const studentId = getStudentId();
 
@@ -55,22 +56,18 @@ function SubmitComplaint() {
       return;
     }
     if (photo) {
-    const allowedTypes = [
-      "image/png",
-      "image/jpeg",
-      "image/webp",
-    ];
+      const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
 
-    if (!allowedTypes.includes(photo.type)) {
-      alert("Choose a PNG, JPEG, or WEBP image.");
-      return;
-    }
+      if (!allowedTypes.includes(photo.type)) {
+        alert("Choose a PNG, JPEG, or WEBP image.");
+        return;
+      }
 
-    if (photo.size > 5 * 1024 * 1024) {
-      alert("Photo must be 5 MB or smaller.");
-      return;
+      if (photo.size > 5 * 1024 * 1024) {
+        alert("Photo must be 5 MB or smaller.");
+        return;
+      }
     }
-  }
 
     try {
       const response = await fetch(
@@ -90,7 +87,7 @@ function SubmitComplaint() {
             roomOrArea: formData.location,
             photoData: photo ? await readPhotoAsDataUrl(photo) : null,
           }),
-        }
+        },
       );
 
       const data = await response.json();
@@ -111,7 +108,7 @@ function SubmitComplaint() {
       });
 
       setPhoto(null);
-            if (fileInputRef.current) {
+      if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
     } catch (error) {
@@ -297,6 +294,15 @@ function SubmitComplaint() {
           </aside>
         </div>
       </div>
+      {showSimilarity && (
+        <ComplaintSimilarity
+          onDifferentIssue={() => setShowSimilarity(false)}
+          onUpvote={(complaintId) => {
+            console.log("Upvoted complaint:", complaintId);
+          }}
+        />
+      )}
+      ;
     </div>
   );
 }

@@ -1,0 +1,357 @@
+/* ==========================================
+   MENDIT - COMPLAINT SIMILARITY
+========================================== */
+
+.similarity-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(25, 43, 85, 0.55);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+}
+
+.similarity-modal {
+  width: 100%;
+  max-width: 590px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid #e9dfc9;
+  border-radius: 20px;
+  background: #fffdf7;
+  box-shadow: 0 20px 60px rgba(25, 43, 85, 0.2);
+  font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+/* Header */
+
+.similarity-header {
+  position: relative;
+  padding: 30px;
+  background: linear-gradient(115deg, #192b55, #2546a8 72%, #5279d8);
+}
+
+.similarity-header-icon {
+  display: grid;
+  width: 45px;
+  height: 45px;
+  margin-bottom: 18px;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(240, 217, 141, 0.17);
+  color: #f0d98d;
+  font-size: 20px;
+}
+
+.similarity-close {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 9px;
+  background: transparent;
+  color: #fffdf7;
+  font-size: 17px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.similarity-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.similarity-tag {
+  color: #f0d98d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.similarity-header h2 {
+  margin: 10px 0;
+  color: #fffdf7;
+  font-size: 25px;
+  line-height: 1.3;
+}
+
+.similarity-header p {
+  max-width: 480px;
+  margin: 0;
+  color: #dce7fa;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Main content */
+
+.similarity-content {
+  padding: 26px 30px 24px;
+}
+
+.similarity-section-title {
+  margin: 0 0 16px;
+  color: #192b55;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+/* Complaint card */
+
+.similarity-complaint-card {
+  margin-bottom: 15px;
+  padding: 19px;
+  border: 1px solid #e9dfc9;
+  border-radius: 13px;
+  background: #fffdf7;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.similarity-complaint-card:hover {
+  border-color: #c7d3f5;
+  box-shadow: 0 4px 14px rgba(25, 43, 85, 0.06);
+}
+
+.similarity-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.similarity-category {
+  color: #2546a8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.similarity-card-top h4 {
+  margin: 6px 0 0;
+  color: #192b55;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.similarity-status {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.status-pending {
+  background: #fff2ce;
+  color: #8a681d;
+}
+
+.status-resolved {
+  background: #e1f2e8;
+  color: #28744c;
+}
+
+/* Location */
+
+.similarity-location {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 13px;
+  color: #68748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.similarity-location i {
+  margin-top: 2px;
+  color: #2546a8;
+}
+
+.similarity-description {
+  margin: 12px 0 16px;
+  color: #68748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Upvote section */
+
+.similarity-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #e9dfc9;
+}
+
+.similarity-upvote-count {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #2546a8;
+  font-size: 13px;
+}
+
+.similarity-upvote-count i {
+  font-size: 15px;
+}
+
+.similarity-upvote-count strong {
+  font-size: 16px;
+}
+
+.similarity-upvote-count span {
+  color: #68748b;
+  font-size: 12px;
+}
+
+.similarity-upvote-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #2546a8;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.similarity-upvote-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #192b55;
+}
+
+.similarity-upvote-button:disabled {
+  background: #e1f2e8;
+  color: #28744c;
+  cursor: not-allowed;
+}
+
+.already-upvoted {
+  background: #e1f2e8;
+  color: #28744c;
+}
+
+/* Information */
+
+.similarity-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 19px;
+  padding: 14px;
+  border-radius: 11px;
+  background: #e8edff;
+  color: #2546a8;
+}
+
+.similarity-info i {
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+.similarity-info p {
+  margin: 0;
+  color: #263a63;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Actions */
+
+.similarity-actions {
+  margin-top: 20px;
+}
+
+.similarity-back-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #dfe3eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #192b55;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.similarity-back-button:hover {
+  border-color: #5279d8;
+  background: #f4f6ff;
+}
+
+.similarity-footer-note {
+  margin: 13px 0 0;
+  color: #9299a7;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Responsive design */
+
+@media (max-width: 520px) {
+  .similarity-overlay {
+    padding: 10px;
+    align-items: center;
+  }
+
+  .similarity-modal {
+    max-height: 95vh;
+    border-radius: 15px;
+  }
+
+  .similarity-header {
+    padding: 24px 21px;
+  }
+
+  .similarity-header h2 {
+    font-size: 21px;
+  }
+
+  .similarity-content {
+    padding: 22px 18px;
+  }
+
+  .similarity-complaint-card {
+    padding: 15px;
+  }
+
+  .similarity-card-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .similarity-upvote-button {
+    width: 100%;
+  }
+}
