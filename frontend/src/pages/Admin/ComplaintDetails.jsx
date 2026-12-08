@@ -22,7 +22,7 @@ function ComplaintDetails() {
   const [feedbackLoading, setFeedbackLoading] = useState(true);
   const [feedbackError, setFeedbackError] = useState("");
 
-  // Fetch the complete complaint using its ID from the URL
+  // Fetch the complete complaint using its ID
   useEffect(() => {
     const fetchComplaint = async () => {
       try {
@@ -38,7 +38,6 @@ function ComplaintDetails() {
           );
         }
 
-        // Remove MD prefix if the URL contains an ID like MD12
         const requestedId = String(id).replace(/^MD/i, "");
 
         const foundComplaint = result.data.find(
@@ -49,7 +48,6 @@ function ComplaintDetails() {
           throw new Error("Complaint not found.");
         }
 
-        // Convert backend field names into frontend field names
         const mappedComplaint = {
           complaint_id: foundComplaint.complaintId,
           student_id: foundComplaint.studentId,
@@ -68,11 +66,10 @@ function ComplaintDetails() {
         };
 
         setComplaint(mappedComplaint);
-
-        // Initialize the form values when the complaint is fetched
         setStatus(mappedComplaint.status);
         setPriority(mappedComplaint.priority);
         setAdminNote(mappedComplaint.admin_note);
+
       } catch (error) {
         console.error("Error fetching complaint:", error);
         setLoadError(error.message || "Unable to load complaint.");
@@ -84,7 +81,7 @@ function ComplaintDetails() {
     fetchComplaint();
   }, [id]);
 
-  // Fetch feedback after the complaint has loaded
+  // Fetch feedback after complaint loads
   useEffect(() => {
     if (!complaint?.complaint_id) {
       return;
@@ -105,6 +102,7 @@ function ComplaintDetails() {
         }
 
         setFeedback(result.data);
+
       } catch (error) {
         console.error("Error fetching feedback:", error);
         setFeedbackError(error.message || "Unable to fetch feedback.");
@@ -123,15 +121,14 @@ function ComplaintDetails() {
       .replace(/\b\w/g, (letter) => letter.toUpperCase());
   };
 
-  // Save status, priority and admin remarks
+  // SAVE ALL CHANGES AND SEND ONE NOTIFICATION
   const handleSave = async (event) => {
     event.preventDefault();
 
     try {
       setSaving(true);
 
-      // 1. Update complaint status
-      const statusResponse = await fetch(
+      const response = await fetch(
         "http://localhost:8080/api/admin/complaints/status",
         {
           method: "POST",
@@ -141,65 +138,20 @@ function ComplaintDetails() {
           body: JSON.stringify({
             complaintId: complaint.complaint_id,
             status: status,
-          }),
-        }
-      );
-
-      const statusResult = await statusResponse.json();
-
-      if (!statusResponse.ok || !statusResult.success) {
-        throw new Error(
-          statusResult.message || "Status update failed."
-        );
-      }
-
-      // 2. Update complaint priority
-      const priorityResponse = await fetch(
-        "http://localhost:8080/api/admin/complaints/priority",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            complaintId: complaint.complaint_id,
             priority: priority,
-          }),
-        }
-      );
-
-      const priorityResult = await priorityResponse.json();
-
-      if (!priorityResponse.ok || !priorityResult.success) {
-        throw new Error(
-          priorityResult.message || "Priority update failed."
-        );
-      }
-
-      // 3. Save admin remarks
-      const noteResponse = await fetch(
-        "http://localhost:8080/api/admin/complaints/note",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            complaintId: complaint.complaint_id,
             adminNote: adminNote,
           }),
         }
       );
 
-      const noteResult = await noteResponse.json();
+      const result = await response.json();
 
-      if (!noteResponse.ok || !noteResult.success) {
+      if (!response.ok || !result.success) {
         throw new Error(
-          noteResult.message || "Admin note update failed."
+          result.message || "Complaint update failed."
         );
       }
 
-      // Update the complaint data for navigation
       const updatedComplaint = {
         ...complaint,
         status: status,
@@ -207,23 +159,25 @@ function ComplaintDetails() {
         admin_note: adminNote,
       };
 
-      alert("Complaint details updated successfully!");
+      alert("Complaint updated and student notified successfully!");
 
       navigate("/admin/complaints", {
         state: { updatedComplaint },
       });
+
     } catch (error) {
       console.error("Error updating complaint:", error);
 
       alert(
         error.message || "Something went wrong while saving changes."
       );
+
     } finally {
       setSaving(false);
     }
   };
 
-  // Loading screen
+  // LOADING SCREEN
   if (loading) {
     return (
       <div className="details-page">
@@ -234,7 +188,7 @@ function ComplaintDetails() {
     );
   }
 
-  // Complaint not found or loading failed
+  // COMPLAINT NOT FOUND
   if (!complaint) {
     return (
       <div className="details-page">
@@ -256,6 +210,7 @@ function ComplaintDetails() {
   return (
     <div className="details-page">
       <div className="details-container">
+
         <button
           className="back-button"
           onClick={() => navigate("/admin/complaints")}
@@ -276,7 +231,9 @@ function ComplaintDetails() {
         </header>
 
         <div className="details-layout">
+
           <section className="details-card">
+
             <div className="details-card-heading">
               <div>
                 <h2>{complaint.title}</h2>
@@ -295,6 +252,7 @@ function ComplaintDetails() {
             <h3>Complaint Information</h3>
 
             <div className="details-info-grid">
+
               <div className="info-item">
                 <span>Complaint ID</span>
                 <strong>#{complaint.complaint_id}</strong>
@@ -336,6 +294,7 @@ function ComplaintDetails() {
                 <span>Priority</span>
                 <strong>{priority}</strong>
               </div>
+
             </div>
 
             <div className="details-divider"></div>
@@ -369,6 +328,7 @@ function ComplaintDetails() {
                 <p>{feedbackError}</p>
               ) : feedback ? (
                 <div className="feedback-content">
+
                   <div className="feedback-rating">
                     <span>Rating</span>
 
@@ -402,14 +362,17 @@ function ComplaintDetails() {
                       {feedback.submittedAt || "Not available"}
                     </strong>
                   </div>
+
                 </div>
               ) : (
                 <p>No feedback submitted by the student yet.</p>
               )}
             </div>
+
           </section>
 
           <aside className="update-card">
+
             <div className="update-card-heading">
               <span className="update-icon">⚙</span>
 
@@ -420,6 +383,7 @@ function ComplaintDetails() {
             </div>
 
             <form onSubmit={handleSave}>
+
               <div className="update-form-group">
                 <label htmlFor="complaint-status">
                   Complaint Status
@@ -480,12 +444,15 @@ function ComplaintDetails() {
                   <i className="fa-solid fa-arrow-right"></i>
                 )}
               </button>
+
             </form>
 
             <p className="update-note">
               Your changes are saved to the MendIt database.
             </p>
+
           </aside>
+
         </div>
       </div>
     </div>

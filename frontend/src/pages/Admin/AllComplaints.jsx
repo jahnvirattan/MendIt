@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AllComplaints.css";
 
+const API_URL = "http://localhost:8080/api/admin/complaints";
+
 function AllComplaints() {
   const navigate = useNavigate();
 
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [exporting, setExporting] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -21,7 +24,7 @@ function AllComplaints() {
         setError("");
 
         const response = await fetch(
-          "http://localhost:8080/api/admin/complaints",
+          "http://localhost:8080/api/admin/complaints"
         );
 
         if (!response.ok) {
@@ -34,7 +37,6 @@ function AllComplaints() {
           throw new Error("Failed to load complaints.");
         }
 
-        // Convert Java response fields into React-friendly fields
         const formattedComplaints = result.data.map((complaint) => ({
           complaint_id: complaint.complaintId,
           student_id: complaint.studentId,
@@ -73,10 +75,10 @@ function AllComplaints() {
 
       const matchesSearch =
         String(complaint.complaint_id).includes(search) ||
-        complaint.title.toLowerCase().includes(search) ||
-        complaint.student_name.toLowerCase().includes(search) ||
-        complaint.category.toLowerCase().includes(search) ||
-        complaint.building.toLowerCase().includes(search);
+        (complaint.title || "").toLowerCase().includes(search) ||
+        (complaint.student_name || "").toLowerCase().includes(search) ||
+        (complaint.category || "").toLowerCase().includes(search) ||
+        (complaint.building || "").toLowerCase().includes(search);
 
       const matchesStatus =
         statusFilter === "ALL" || complaint.status === statusFilter;
@@ -87,6 +89,52 @@ function AllComplaints() {
       return matchesSearch && matchesStatus && matchesPriority;
     });
   }, [complaints, searchTerm, statusFilter, priorityFilter]);
+
+  // Export complaints as CSV
+  const exportCSV = async (type) => {
+    try {
+      setExporting(type);
+
+      const params = new URLSearchParams();
+      params.append("type", type);
+
+      // Add current filters for Export Filtered
+      if (type === "filtered") {
+        params.append("status", statusFilter);
+        params.append("priority", priorityFilter);
+        params.append("search", searchTerm);
+      }
+
+      const response = await fetch(
+        `${API_URL}/export?${params.toString()}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to export complaints.");
+      }
+
+      const blob = await response.blob();
+
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = downloadUrl;
+      link.download =
+        type === "all" ? "all_complaints.csv" : "filtered_complaints.csv";
+
+      document.body.appendChild(link);
+      link.click();
+
+      link.remove();
+      window.URL.revokeObjectURL(downloadUrl);
+
+    } catch (err) {
+      console.error("CSV export error:", err);
+      alert(err.message);
+    } finally {
+      setExporting("");
+    }
+  };
 
   const formatStatus = (status) =>
     status
@@ -163,6 +211,27 @@ function AllComplaints() {
             <option value="HIGH">High</option>
             <option value="URGENT">Urgent</option>
           </select>
+        </div>
+
+        {/* CSV EXPORT BUTTONS */}
+        <div className="csv-export-buttons">
+          <button
+            className="csv-export-button"
+            onClick={() => exportCSV("all")}
+            disabled={loading || exporting !== ""}
+          >
+            {exporting === "all" ? "Exporting..." : "↓ Export All"}
+          </button>
+
+          <button
+            className="csv-export-button"
+            onClick={() => exportCSV("filtered")}
+            disabled={loading || exporting !== ""}
+          >
+            {exporting === "filtered"
+              ? "Exporting..."
+              : "↓ Export Filtered"}
+          </button>
         </div>
 
         <div className="complaints-table-wrapper">

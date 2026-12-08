@@ -1,3 +1,4 @@
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -20,7 +21,7 @@ public class Api implements HttpHandler {
     // Student dashboard
     private final StudentDashboardHandler studentDashboardHandler = new StudentDashboardHandler();
 
-    // Student complaint submission and history -a
+    // Student complaint submission and history
     private final StudentComplaintHandler studentComplaintHandler = new StudentComplaintHandler();
 
     // Admin dashboard
@@ -32,15 +33,24 @@ public class Api implements HttpHandler {
     // Admin complaint management
     private final ComplaintHandler complaintHandler = new ComplaintHandler();
 
+
     // Complaint upvote handler
     private final ComplaintUpvoteHandler complaintUpvoteHandler = new ComplaintUpvoteHandler();
 
-    // Convert Java data into JSON
-    private final ObjectMapper mapper = new ObjectMapper();
-
     // Admin profile
     private final AdminProfileHandler adminProfileHandler = new AdminProfileHandler();
+
+    // Feedback
     private final FeedbackDAO feedbackDAO = new FeedbackDAO();
+
+    // Notification management
+    private final NotificationHandler notificationHandler = new NotificationHandler();
+
+    // CSV export
+    private final ComplaintCSVHandler csvHandler = new ComplaintCSVHandler();
+
+    // Convert Java data into JSON
+    private final ObjectMapper mapper = new ObjectMapper();
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
@@ -55,8 +65,7 @@ public class Api implements HttpHandler {
                     "Access-Control-Allow-Origin", origin);
         }
 
-        exchange.getResponseHeaders().set(
-                "Vary", "Origin");
+        exchange.getResponseHeaders().set("Vary", "Origin");
 
         exchange.getResponseHeaders().set(
                 "Access-Control-Allow-Methods",
@@ -84,7 +93,6 @@ public class Api implements HttpHandler {
         // STUDENT REGISTRATION
         if (method.equalsIgnoreCase("POST")
                 && path.equals("/api/auth/register")) {
-
             studentAuthHandler.handleStudentRegistration(exchange);
             return;
         }
@@ -92,7 +100,6 @@ public class Api implements HttpHandler {
         // STUDENT LOGIN
         if (method.equalsIgnoreCase("POST")
                 && path.equals("/api/auth/login")) {
-
             studentAuthHandler.handleStudentLogin(exchange);
             return;
         }
@@ -100,7 +107,6 @@ public class Api implements HttpHandler {
         // ADMIN REGISTRATION
         if (method.equalsIgnoreCase("POST")
                 && path.equals("/api/admin/register")) {
-
             adminAuthHandler.handleAdminRegistration(exchange);
             return;
         }
@@ -108,7 +114,6 @@ public class Api implements HttpHandler {
         // ADMIN LOGIN
         if (method.equalsIgnoreCase("POST")
                 && path.equals("/api/admin/login")) {
-
             adminAuthHandler.handleAdminLogin(exchange);
             return;
         }
@@ -116,21 +121,20 @@ public class Api implements HttpHandler {
         // STUDENT DASHBOARD
         if (method.equalsIgnoreCase("GET")
                 && path.equals("/api/student/dashboard")) {
-
             studentDashboardHandler.handleDashboard(exchange);
             return;
         }
-        // added route for student profile update - a
+
+        // STUDENT PROFILE UPDATE
         if (method.equalsIgnoreCase("PUT")
                 && path.equals("/api/student/profile")) {
-
             studentDashboardHandler.handleUpdateProfile(exchange);
             return;
         }
+
         // ADMIN PROFILE - FETCH DETAILS
         if (method.equalsIgnoreCase("GET")
                 && path.equals("/api/admin/profile")) {
-
             adminProfileHandler.handleGetProfile(exchange);
             return;
         }
@@ -138,27 +142,27 @@ public class Api implements HttpHandler {
         // ADMIN PROFILE - UPDATE DETAILS
         if (method.equalsIgnoreCase("PUT")
                 && path.equals("/api/admin/profile")) {
-
             adminProfileHandler.handleUpdateProfile(exchange);
             return;
         }
-        // added route for student complaints handle
+
+        // STUDENT COMPLAINT SUBMISSION
         if (method.equalsIgnoreCase("POST")
                 && path.equals("/api/student/complaints")) {
-
             studentComplaintHandler.handleSubmit(exchange);
             return;
         }
 
+        // STUDENT COMPLAINT HISTORY
         if (method.equalsIgnoreCase("GET")
                 && path.equals("/api/student/complaints")) {
-
             studentComplaintHandler.handleStudentComplaints(exchange);
             return;
         }
+
+        // STUDENT FEEDBACK
         if (method.equalsIgnoreCase("POST")
                 && path.equals("/api/student/feedback")) {
-
             studentComplaintHandler.handleFeedbackSubmit(exchange);
             return;
         }
@@ -178,6 +182,21 @@ public class Api implements HttpHandler {
             studentComplaintHandler.handleSimilarityCheck(exchange);
             return;
         }
+
+        // GET STUDENT NOTIFICATIONS
+        if (method.equalsIgnoreCase("GET")
+                && path.equals("/api/student/notifications")) {
+            notificationHandler.handleGetNotifications(exchange);
+            return;
+        }
+
+        // MARK NOTIFICATION AS READ
+        if (method.equalsIgnoreCase("POST")
+                && path.equals("/api/student/notifications/read")) {
+            notificationHandler.handleMarkAsRead(exchange);
+            return;
+        }
+
         // ADMIN DASHBOARD STATISTICS
         if (method.equalsIgnoreCase("GET")
                 && path.equals("/api/admin/dashboard")) {
@@ -206,8 +225,7 @@ public class Api implements HttpHandler {
                 Map<String, Object> response = new HashMap<>();
 
                 response.put("success", true);
-                response.put("data",
-                        adminDashboard.getRecentComplaints());
+                response.put("data", adminDashboard.getRecentComplaints());
 
                 sendJson(exchange, 200, response);
 
@@ -227,8 +245,7 @@ public class Api implements HttpHandler {
                 Map<String, Object> response = new HashMap<>();
 
                 response.put("success", true);
-                response.put("data",
-                        complaintReports.getCategoryReports());
+                response.put("data", complaintReports.getCategoryReports());
 
                 sendJson(exchange, 200, response);
 
@@ -248,8 +265,7 @@ public class Api implements HttpHandler {
                 Map<String, Object> response = new HashMap<>();
 
                 response.put("success", true);
-                response.put("data",
-                        complaintReports.getStatusReports());
+                response.put("data", complaintReports.getStatusReports());
 
                 sendJson(exchange, 200, response);
 
@@ -320,6 +336,7 @@ public class Api implements HttpHandler {
                         query.substring("complaintId=".length()));
 
                 Map<String, Object> response = new HashMap<>();
+
                 response.put("success", true);
                 response.put("data",
                         feedbackDAO.getFeedbackByComplaintId(complaintId));
@@ -329,6 +346,7 @@ public class Api implements HttpHandler {
             } catch (NumberFormatException e) {
                 sendResponse(exchange, 400,
                         "{\"success\":false,\"message\":\"Invalid complaint ID.\"}");
+
             } catch (SQLException e) {
                 e.printStackTrace();
                 sendError(exchange);
@@ -337,14 +355,18 @@ public class Api implements HttpHandler {
             return;
         }
 
-        // =====================================
         // ADMIN COMPLAINT MANAGEMENT
-        // =====================================
+
+        // EXPORT COMPLAINTS AS CSV
+        if (method.equalsIgnoreCase("GET")
+                && path.equals("/api/admin/complaints/export")) {
+            csvHandler.exportComplaints(exchange);
+            return;
+        }
 
         // GET ALL STUDENT COMPLAINTS
         if (method.equalsIgnoreCase("GET")
                 && path.equals("/api/admin/complaints")) {
-
             complaintHandler.getAllComplaints(exchange);
             return;
         }
@@ -352,7 +374,6 @@ public class Api implements HttpHandler {
         // UPDATE COMPLAINT STATUS
         if (method.equalsIgnoreCase("POST")
                 && path.equals("/api/admin/complaints/status")) {
-
             complaintHandler.updateStatus(exchange);
             return;
         }
@@ -360,7 +381,6 @@ public class Api implements HttpHandler {
         // UPDATE COMPLAINT PRIORITY
         if (method.equalsIgnoreCase("POST")
                 && path.equals("/api/admin/complaints/priority")) {
-
             complaintHandler.updatePriority(exchange);
             return;
         }
@@ -368,7 +388,6 @@ public class Api implements HttpHandler {
         // ADD ADMIN NOTE
         if (method.equalsIgnoreCase("POST")
                 && path.equals("/api/admin/complaints/note")) {
-
             complaintHandler.addAdminNote(exchange);
             return;
         }

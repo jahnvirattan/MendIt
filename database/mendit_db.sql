@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS users (
     UNIQUE (email),
     UNIQUE (roll_number),
     UNIQUE (admin_id)
-);
+) ENGINE=InnoDB;
 
 
 -- =========================================
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS complaints (
         FOREIGN KEY (student_id)
         REFERENCES users(user_id)
         ON DELETE RESTRICT
-);
+) ENGINE=InnoDB;
 
 
 -- =========================================
@@ -86,11 +86,38 @@ CREATE TABLE IF NOT EXISTS feedback (
     FOREIGN KEY (complaint_id)
         REFERENCES complaints(complaint_id)
         ON DELETE RESTRICT
-);
+) ENGINE=InnoDB;
 
 
 -- =========================================
--- 4. DEMO USER DATA
+-- 4. NOTIFICATIONS TABLE (NEW)
+-- =========================================
+
+CREATE TABLE IF NOT EXISTS notifications (
+    notification_id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    complaint_id INT NOT NULL,
+    message TEXT NOT NULL,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (notification_id),
+
+    CONSTRAINT fk_notifications_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_notifications_complaint
+        FOREIGN KEY (complaint_id)
+        REFERENCES complaints(complaint_id)
+        ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+
+-- =========================================
+-- 5. DEMO USER DATA
 -- =========================================
 
 INSERT IGNORE INTO users
@@ -115,7 +142,7 @@ VALUES
 
 
 -- =========================================
--- 5. DEMO COMPLAINT DATA
+-- 6. DEMO COMPLAINT DATA
 -- =========================================
 
 INSERT IGNORE INTO complaints
@@ -183,7 +210,7 @@ VALUES
 
 
 -- =========================================
--- 6. DEMO FEEDBACK DATA
+-- 7. DEMO FEEDBACK DATA
 -- =========================================
 
 INSERT IGNORE INTO feedback
@@ -220,3 +247,43 @@ CREATE TABLE IF NOT EXISTS complaint_upvotes (
         REFERENCES users(user_id)
         ON DELETE CASCADE
 );
+
+-- =========================================
+-- 8. DEMO NOTIFICATION DATA
+-- =========================================
+
+INSERT IGNORE INTO notifications
+    (notification_id, user_id, complaint_id, message, is_read)
+VALUES
+
+    (1, 1, 1,
+     'Your complaint regarding the leaking tap in Block B has been resolved.',
+     TRUE),
+
+    (2, 1, 2,
+     'Your complaint regarding the projector not working is currently under review.',
+     FALSE),
+
+    (3, 3, 3,
+     'Your complaint regarding the library lights has been resolved.',
+     TRUE),
+
+    (4, 4, 4,
+     'Your complaint regarding the broken bench near the canteen is under review.',
+     FALSE),
+
+    (5, 3, 5,
+     'Your complaint regarding the overflowing dustbin has been resolved.',
+     TRUE),
+
+    (6, 4, 6,
+     'Maintenance work has started on your air conditioner complaint.',
+     FALSE),
+
+    (7, 1, 7,
+     'Your complaint regarding Wi-Fi availability is currently on hold.',
+     FALSE),
+
+    (8, 3, 8,
+     'Your water cooler complaint has been successfully submitted.',
+     FALSE);

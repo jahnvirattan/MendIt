@@ -1,4 +1,4 @@
-import React from "react";
+
 import { NavLink, useNavigate } from "react-router-dom";
 import "./Sidebar.css";
 
@@ -22,41 +22,46 @@ const Sidebar = ({ role, isOpen, onToggle }) => {
       icon: "fa-solid fa-clipboard-list",
     },
     {
+      name: "Notifications",
+      path: "/student/notifications",
+      icon: "fa-solid fa-bell",
+    },
+    {
       name: "Profile",
       path: "/student/profile",
       icon: "fa-solid fa-user",
     },
   ];
 
-const adminLinks = [
-  {
-    name: "Dashboard",
-    path: "/adminDashboard",
-    icon: "fa-solid fa-house",
-  },
-  {
-    name: "View Complaints",
-    path: "/admin/complaints",
-    icon: "fa-solid fa-file-lines",
-  },
-  {
-    name: "My Profile",
-    path: "/admin/profile",
-    icon: "fa-solid fa-user",
-  },
-];
+  const adminLinks = [
+    {
+      name: "Dashboard",
+      path: "/adminDashboard",
+      icon: "fa-solid fa-house",
+    },
+    {
+      name: "View Complaints",
+      path: "/admin/complaints",
+      icon: "fa-solid fa-file-lines",
+    },
+    {
+      name: "My Profile",
+      path: "/admin/profile",
+      icon: "fa-solid fa-user",
+    },
+  ];
 
   const links = role === "student" ? studentLinks : adminLinks;
 
   const handleLogout = () => {
     sessionStorage.removeItem(role);
-
     navigate("/", { replace: true });
   };
 
   return (
     <aside className={`sidebar ${isOpen ? "expanded" : "collapsed"}`}>
-      {/* HAMBURGER - ABOVE LOGO */}
+
+      {/* HAMBURGER */}
       <div className="sidebar-top">
         <button
           className="sidebar-toggle"
@@ -71,10 +76,6 @@ const adminLinks = [
       {/* LOGO AND BRANDING */}
       <div className="sidebar-logo">
         <div className="sidebar-brand">
-          {/* <div className="mendit-logo">
-            <img src="/MendItLogoTransparent.png" alt="MendIt Logo" />
-          </div> */}
-
           {isOpen && (
             <div className="sidebar-brand-text">
               <h2>MendIt</h2>
@@ -114,6 +115,7 @@ const adminLinks = [
           {isOpen && <span>Logout</span>}
         </button>
       </div>
+
     </aside>
   );
 };
