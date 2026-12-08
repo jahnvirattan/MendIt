@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AllComplaints.css";
@@ -22,7 +21,7 @@ function AllComplaints() {
         setError("");
 
         const response = await fetch(
-          "http://localhost:8080/api/admin/complaints"
+          "http://localhost:8080/api/admin/complaints",
         );
 
         if (!response.ok) {
@@ -39,7 +38,8 @@ function AllComplaints() {
         const formattedComplaints = result.data.map((complaint) => ({
           complaint_id: complaint.complaintId,
           student_id: complaint.studentId,
-          student_name: complaint.studentName || `Student #${complaint.studentId}`,
+          student_name:
+            complaint.studentName || `Student #${complaint.studentId}`,
           title: complaint.title,
           description: complaint.description,
           category: complaint.category,
@@ -47,6 +47,7 @@ function AllComplaints() {
           room_or_area: complaint.room,
           priority: complaint.priority,
           status: complaint.status,
+          upvotes: complaint.upvotes ?? 0,
           admin_note: complaint.adminNote,
           floor: complaint.floor,
           photo_path: complaint.photo_path,
@@ -54,7 +55,6 @@ function AllComplaints() {
         }));
 
         setComplaints(formattedComplaints);
-
       } catch (err) {
         console.error("Error fetching complaints:", err);
         setError(err.message);
@@ -82,17 +82,17 @@ function AllComplaints() {
         statusFilter === "ALL" || complaint.status === statusFilter;
 
       const matchesPriority =
-        priorityFilter === "ALL" ||
-        complaint.priority === priorityFilter;
+        priorityFilter === "ALL" || complaint.priority === priorityFilter;
 
       return matchesSearch && matchesStatus && matchesPriority;
     });
   }, [complaints, searchTerm, statusFilter, priorityFilter]);
 
   const formatStatus = (status) =>
-    status.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (letter) =>
-      letter.toUpperCase()
-    );
+    status
+      .replaceAll("_", " ")
+      .toLowerCase()
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
   const formatPriority = (priority) =>
     priority.charAt(0) + priority.slice(1).toLowerCase();
@@ -174,6 +174,7 @@ function AllComplaints() {
                 <th>Category & Location</th>
                 <th>Priority</th>
                 <th>Status</th>
+                <th>Upvotes</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -227,6 +228,11 @@ function AllComplaints() {
                         {formatStatus(complaint.status)}
                       </span>
                     </td>
+                    <td>
+                      <span className="complaint-upvote-count">
+                        👍 {complaint.upvotes}
+                      </span>
+                    </td>
 
                     <td>
                       <button
@@ -240,7 +246,7 @@ function AllComplaints() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="6" className="no-complaints">
+                  <td colSpan="7" className="no-complaints">
                     No complaints match your search or filters.
                   </td>
                 </tr>

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./AdminDashboard.css";
@@ -27,17 +26,17 @@ function AdminDashboard() {
       try {
         // Fetch dashboard statistics
         const statsResponse = await fetch(
-          "http://localhost:8080/api/admin/dashboard"
+          "http://localhost:8080/api/admin/dashboard",
         );
 
         // Fetch recent complaints
         const complaintsResponse = await fetch(
-          "http://localhost:8080/api/admin/recent-complaints"
+          "http://localhost:8080/api/admin/recent-complaints",
         );
 
         // Fetch category reports
         const categoryResponse = await fetch(
-          "http://localhost:8080/api/admin/reports/categories"
+          "http://localhost:8080/api/admin/reports/categories",
         );
 
         const statsData = await statsResponse.json();
@@ -67,7 +66,6 @@ function AdminDashboard() {
 
         setComplaints(complaintsData.data);
         setCategoryCounts(categoryData.data);
-
       } catch (error) {
         console.error("Dashboard Error:", error);
       }
@@ -92,7 +90,7 @@ function AdminDashboard() {
   const filteredComplaints = complaints.filter((c) =>
     `${c.id} ${c.title} ${c.category}`
       .toLowerCase()
-      .includes(search.toLowerCase())
+      .includes(search.toLowerCase()),
   );
 
   // Sample activity
@@ -122,13 +120,10 @@ function AdminDashboard() {
 
   return (
     <div className="admin-dashboard">
-
       {/* Hero */}
       <section className="admin-hero">
         <div className="admin-hero-content">
-          <p className="admin-hero-label">
-            MENDIT ADMINISTRATION
-          </p>
+          <p className="admin-hero-label">MENDIT ADMINISTRATION</p>
 
           <h1>
             A Better Campus,
@@ -137,8 +132,8 @@ function AdminDashboard() {
           </h1>
 
           <p className="admin-hero-description">
-            Manage campus complaints, monitor progress and help
-            create a cleaner, safer campus.
+            Manage campus complaints, monitor progress and help create a
+            cleaner, safer campus.
           </p>
 
           <Link to="/admin/complaints" className="admin-hero-button">
@@ -159,7 +154,6 @@ function AdminDashboard() {
       </section>
 
       <main className="admin-dashboard-content">
-
         {/* Overview */}
         <section>
           <div className="section-heading">
@@ -169,7 +163,6 @@ function AdminDashboard() {
           </div>
 
           <div className="admin-stats-grid">
-
             <div className="admin-stat-card">
               <div className="admin-stat-top">
                 <div className="admin-stat-icon blue">▤</div>
@@ -177,9 +170,7 @@ function AdminDashboard() {
               </div>
               <p>Total Complaints</p>
               <h2>{total}</h2>
-              <span className="stat-description">
-                All reported issues
-              </span>
+              <span className="stat-description">All reported issues</span>
             </div>
 
             <div className="admin-stat-card">
@@ -189,9 +180,7 @@ function AdminDashboard() {
               </div>
               <p>Pending</p>
               <h2>{pending}</h2>
-              <span className="stat-description">
-                Awaiting attention
-              </span>
+              <span className="stat-description">Awaiting attention</span>
             </div>
 
             <div className="admin-stat-card">
@@ -201,9 +190,7 @@ function AdminDashboard() {
               </div>
               <p>In Progress</p>
               <h2>{progress}</h2>
-              <span className="stat-description">
-                Currently being resolved
-              </span>
+              <span className="stat-description">Currently being resolved</span>
             </div>
 
             <div className="admin-stat-card">
@@ -213,11 +200,8 @@ function AdminDashboard() {
               </div>
               <p>Resolved</p>
               <h2>{resolved}</h2>
-              <span className="stat-description">
-                Successfully completed
-              </span>
+              <span className="stat-description">Successfully completed</span>
             </div>
-
           </div>
         </section>
 
@@ -247,7 +231,6 @@ function AdminDashboard() {
           </div>
 
           <div className="priority-grid">
-
             <div className="priority-card">
               <div className="priority-heading">
                 <span className="priority-dot high"></span>
@@ -283,7 +266,6 @@ function AdminDashboard() {
               <h2>{urgentPriority}</h2>
               <p>Requires immediate action</p>
             </div>
-
           </div>
         </section>
 
@@ -296,7 +278,6 @@ function AdminDashboard() {
           </div>
 
           <div className="category-card">
-
             {categoryCounts.map((category) => (
               <div className="category-item" key={category.name}>
                 <div className="category-info">
@@ -316,13 +297,11 @@ function AdminDashboard() {
                 </div>
               </div>
             ))}
-
           </div>
         </section>
 
         {/* Recent Complaints */}
         <section className="admin-recent-section">
-
           <div className="admin-recent-heading">
             <div>
               <p className="section-eyebrow">LATEST UPDATES</p>
@@ -355,6 +334,7 @@ function AdminDashboard() {
                   <th>Location</th>
                   <th>Priority</th>
                   <th>Status</th>
+                  <th>Upvotes</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -384,27 +364,32 @@ function AdminDashboard() {
                         {complaint.status}
                       </span>
                     </td>
+                    <td>
+                      <span className="admin-upvote-count">
+                        👍 {complaint.upvotes ?? 0}
+                      </span>
+                    </td>
 
                     <td>
-                        <Link
-                          to={`/admin/complaints/${complaint.id}`}
-                          state={{
-                            complaint: {
-                              ...complaint,
-                              complaint_id: complaint.id,
-                            },
-                          }}
-                          className="admin-view-link"
-                        >
-                          View →
-                        </Link>
+                      <Link
+                        to={`/admin/complaints/${complaint.id}`}
+                        state={{
+                          complaint: {
+                            ...complaint,
+                            complaint_id: complaint.id,
+                          },
+                        }}
+                        className="admin-view-link"
+                      >
+                        View →
+                      </Link>
                     </td>
                   </tr>
                 ))}
 
                 {filteredComplaints.length === 0 && (
                   <tr>
-                    <td colSpan="7" className="admin-empty">
+                    <td colSpan="8" className="admin-empty">
                       No complaints found.
                     </td>
                   </tr>
@@ -412,12 +397,10 @@ function AdminDashboard() {
               </tbody>
             </table>
           </div>
-
         </section>
 
         {/* Recent Activity */}
         <section className="admin-activity-section">
-
           <div className="section-heading">
             <p className="section-eyebrow">WHAT'S HAPPENING</p>
             <h2>Recent Activity</h2>
@@ -440,7 +423,6 @@ function AdminDashboard() {
               </div>
             ))}
           </div>
-
         </section>
 
         {/* Footer */}
@@ -448,7 +430,6 @@ function AdminDashboard() {
           <span>MendIt · Report. Track. Resolve.</span>
           <span>Admin Dashboard</span>
         </footer>
-
       </main>
     </div>
   );
