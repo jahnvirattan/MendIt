@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
+import java.net.URLDecoder;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
@@ -33,6 +34,7 @@ public class Api implements HttpHandler {
     // Admin complaint management
     private final ComplaintHandler complaintHandler = new ComplaintHandler();
 
+    private final ComplaintGenericDAO complaintGenericDAO = new ComplaintGenericDAO();
 
     // Complaint upvote handler
     private final ComplaintUpvoteHandler complaintUpvoteHandler = new ComplaintUpvoteHandler();
@@ -364,6 +366,53 @@ public class Api implements HttpHandler {
             return;
         }
 
+        // =====================================
+        // GET COMPLAINTS BY STATUS USING GENERIC DAO
+        // =====================================
+        if (method.equalsIgnoreCase("GET")
+                && path.equals("/api/admin/complaints/by-status")) {
+
+            try {
+                String query = exchange.getRequestURI().getQuery();
+
+                if (query == null || !query.startsWith("status=")) {
+                    sendResponse(exchange, 400,
+                            "{\"success\":false,\"message\":\"Status is required.\"}");
+                    return;
+                }
+
+                String status = null;
+
+                for (String parameter : query.split("&")) {
+                    String[] parts = parameter.split("=", 2);
+
+                    if (parts.length == 2 && parts[0].equals("status")) {
+                        status = URLDecoder.decode(
+                                parts[1], StandardCharsets.UTF_8);
+                        break;
+                    }
+                }
+
+                if (status == null || status.isBlank()) {
+                    sendResponse(exchange, 400,
+                            "{\"success\":false,\"message\":\"Status is required.\"}");
+                    return;
+                }
+
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", true);
+                response.put("data",
+                        complaintGenericDAO.getComplaintsByStatus(status));
+
+                sendJson(exchange, 200, response);
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+                sendError(exchange);
+            }
+
+            return;
+        }
         // GET ALL STUDENT COMPLAINTS
         if (method.equalsIgnoreCase("GET")
                 && path.equals("/api/admin/complaints")) {
