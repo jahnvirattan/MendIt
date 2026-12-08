@@ -19,6 +19,8 @@ function AdminDashboard() {
   });
 
   const [categoryCounts, setCategoryCounts] = useState([]);
+  const [buildingCounts, setBuildingCounts] = useState([]);
+const [recurringProblems, setRecurringProblems] = useState([]);
 
   // Fetch dashboard data from Java backend
   useEffect(() => {
@@ -38,26 +40,37 @@ function AdminDashboard() {
         const categoryResponse = await fetch(
           "http://localhost:8080/api/admin/reports/categories",
         );
+        const buildingResponse = await fetch(
+        "http://localhost:8080/api/admin/reports/buildings",
+        );
+
+        const recurringResponse = await fetch(
+        "http://localhost:8080/api/admin/reports/recurring",
+        );
 
         const statsData = await statsResponse.json();
         const complaintsData = await complaintsResponse.json();
         const categoryData = await categoryResponse.json();
+        const buildingData = await buildingResponse.json();
+        const recurringData = await recurringResponse.json();
 
-        if (
-          !statsResponse.ok ||
-          !complaintsResponse.ok ||
-          !categoryResponse.ok
-        ) {
-          throw new Error("Failed to fetch dashboard data");
-        }
+      if (
+      !statsResponse.ok ||
+      !complaintsResponse.ok ||
+      !categoryResponse.ok ||
+      !buildingResponse.ok ||
+      !recurringResponse.ok) {
+      throw new Error("Failed to fetch dashboard data");
+}
 
-        if (
-          !statsData.success ||
-          !complaintsData.success ||
-          !categoryData.success
-        ) {
-          throw new Error("Backend could not return dashboard data");
-        }
+       if (
+      !statsData.success ||
+      !complaintsData.success ||
+      !categoryData.success ||
+      !buildingData.success ||
+      !recurringData.success) {
+  throw new Error("Backend could not return dashboard data");
+}
 
         setStats({
           ...statsData.data,
@@ -66,6 +79,8 @@ function AdminDashboard() {
 
         setComplaints(complaintsData.data);
         setCategoryCounts(categoryData.data);
+        setBuildingCounts(buildingData.data);
+        setRecurringProblems(recurringData.data);
       } catch (error) {
         console.error("Dashboard Error:", error);
       }
@@ -299,6 +314,66 @@ function AdminDashboard() {
             ))}
           </div>
         </section>
+
+{/* Building-wise Analytics */}
+<section className="admin-category-section">
+  <div className="section-heading">
+    <p className="section-eyebrow">CAMPUS LOCATIONS</p>
+    <h2>Building-wise Complaints</h2>
+    <p>See which buildings receive the most complaints.</p>
+  </div>
+
+  <div className="category-card">
+    {buildingCounts.length > 0 ? (
+      buildingCounts.map((building) => (
+        <div className="category-item" key={building.name}>
+          <div className="category-info">
+            <span>{building.name}</span>
+            <span>{building.count}</span>
+          </div>
+
+          <div className="category-track">
+            <div
+              className="category-fill"
+              style={{
+                width: `${
+                  (building.count /
+                    Math.max(...buildingCounts.map((b) => b.count))) *
+                  100
+                }%`,
+              }}
+            ></div>
+          </div>
+        </div>
+      ))
+    ) : (
+      <p>No building reports available.</p>
+    )}
+  </div>
+</section>
+{/* Recurring Problems */}
+<section className="admin-category-section">
+  <div className="section-heading">
+    <p className="section-eyebrow">REPEATED CAMPUS ISSUES</p>
+    <h2>Recurring Problems</h2>
+    <p>Identify categories of complaints repeatedly reported in the same building.</p>
+  </div>
+
+  <div className="category-card">
+    {recurringProblems.length > 0 ? (
+      recurringProblems.map((problem) => (
+        <div className="category-item" key={problem.name}>
+          <div className="category-info">
+            <span>{problem.name}</span>
+            <span>{problem.count}</span>
+          </div>
+        </div>
+      ))
+    ) : (
+      <p>No recurring problems found.</p>
+    )}
+  </div>
+</section>
 
         {/* Recent Complaints */}
         <section className="admin-recent-section">

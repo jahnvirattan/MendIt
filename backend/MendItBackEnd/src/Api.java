@@ -33,8 +33,7 @@ public class Api implements HttpHandler {
     private final ComplaintHandler complaintHandler = new ComplaintHandler();
 
     // Complaint upvote handler
-private final ComplaintUpvoteHandler complaintUpvoteHandler =
-        new ComplaintUpvoteHandler();
+    private final ComplaintUpvoteHandler complaintUpvoteHandler = new ComplaintUpvoteHandler();
 
     // Convert Java data into JSON
     private final ObjectMapper mapper = new ObjectMapper();
@@ -163,14 +162,14 @@ private final ComplaintUpvoteHandler complaintUpvoteHandler =
             studentComplaintHandler.handleFeedbackSubmit(exchange);
             return;
         }
-// STUDENT COMPLAINT UPVOTE
-if (method.equalsIgnoreCase("POST")
-        && path.equals("/api/student/complaints/upvote")) {
+        // STUDENT COMPLAINT UPVOTE
+        if (method.equalsIgnoreCase("POST")
+                && path.equals("/api/student/complaints/upvote")) {
 
-    // Handle the upvote request
-    complaintUpvoteHandler.handleUpvote(exchange);
-    return;
-}
+            // Handle the upvote request
+            complaintUpvoteHandler.handleUpvote(exchange);
+            return;
+        }
         // STUDENT COMPLAINT SIMILARITY CHECK
         if (method.equalsIgnoreCase("POST")
                 && path.equals("/api/student/complaints/check-similarity")) {
@@ -261,6 +260,49 @@ if (method.equalsIgnoreCase("POST")
 
             return;
         }
+
+        // BUILDING-WISE COMPLAINT REPORTS
+        if (method.equalsIgnoreCase("GET")
+                && path.equals("/api/admin/reports/buildings")) {
+
+            try {
+                Map<String, Object> response = new HashMap<>();
+
+                response.put("success", true);
+                response.put("data",
+                        complaintReports.getBuildingReports());
+
+                sendJson(exchange, 200, response);
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                sendError(exchange);
+            }
+
+            return;
+        }
+
+        // RECURRING PROBLEM REPORTS
+        if (method.equalsIgnoreCase("GET")
+                && path.equals("/api/admin/reports/recurring")) {
+
+            try {
+                Map<String, Object> response = new HashMap<>();
+
+                response.put("success", true);
+                response.put("data",
+                        complaintReports.getRecurringProblemReports());
+
+                sendJson(exchange, 200, response);
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                sendError(exchange);
+            }
+
+            return;
+        }
+
         // ADMIN - GET FEEDBACK FOR A COMPLAINT
         if (method.equalsIgnoreCase("GET")
                 && path.equals("/api/admin/complaints/feedback")) {
