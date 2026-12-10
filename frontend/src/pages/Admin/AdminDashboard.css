@@ -193,7 +193,7 @@
 
 .admin-stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -912,5 +912,15 @@
   color: #8a6415;
   border-radius: 20px;
   font-size: 13px;
+  font-weight: 600;
+}
+.admin-overdue-badge {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: #fff0e3;
+  color: #a94b00;
+  font-size: 12px;
   font-weight: 600;
 }

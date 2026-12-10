@@ -413,6 +413,11 @@ public class Api implements HttpHandler {
 
             return;
         }
+        if (method.equalsIgnoreCase("GET")
+            && path.equals("/api/admin/complaints/history")) {
+        complaintHandler.getComplaintHistory(exchange);
+        return;
+}
         // GET ALL STUDENT COMPLAINTS
         if (method.equalsIgnoreCase("GET")
                 && path.equals("/api/admin/complaints")) {

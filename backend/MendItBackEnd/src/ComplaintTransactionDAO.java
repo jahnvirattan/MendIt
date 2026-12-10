@@ -1,4 +1,4 @@
-
+import java.util.Objects;
 import java.sql.*;
 
 public class ComplaintTransactionDAO {
@@ -10,8 +10,11 @@ public class ComplaintTransactionDAO {
             String adminNote,
             String notificationMessage) {
 
-        String findStudentSQL =
-                "SELECT student_id FROM complaints WHERE complaint_id=?";
+    String findStudentSQL = """
+            SELECT student_id, status, priority, admin_note
+            FROM complaints
+            WHERE complaint_id=?
+            """;
 
         String updateSQL = """
                 UPDATE complaints
@@ -32,6 +35,9 @@ public class ComplaintTransactionDAO {
 
             try {
                 int studentId;
+                String oldStatus;
+                String oldPriority;
+                String oldAdminNote;
 
                 // 1. Find the student who submitted the complaint
                 try (PreparedStatement ps =
@@ -46,6 +52,9 @@ public class ComplaintTransactionDAO {
                         }
 
                         studentId = rs.getInt("student_id");
+                        oldStatus = rs.getString("status");
+                        oldPriority = rs.getString("priority");
+                        oldAdminNote = rs.getString("admin_note");
                     }
                 }
 
@@ -65,6 +74,31 @@ public class ComplaintTransactionDAO {
                                 "Complaint update failed");
                     }
                 }
+                ComplaintActionHistoryDAO historyDAO =
+        new ComplaintActionHistoryDAO();
+
+if (!Objects.equals(oldStatus, status)) {
+    historyDAO.addAction(
+            con, complaintId, "STATUS_CHANGED",
+            oldStatus, status, "ADMIN", null
+    );
+}
+
+if (!Objects.equals(oldPriority, priority)) {
+    historyDAO.addAction(
+            con, complaintId, "PRIORITY_CHANGED",
+            oldPriority, priority, "ADMIN", null
+    );
+}
+
+if (adminNote != null
+        && !adminNote.isBlank()
+        && !Objects.equals(oldAdminNote, adminNote)) {
+    historyDAO.addAction(
+            con, complaintId, "REMARK_ADDED",
+            oldAdminNote, adminNote, "ADMIN", null
+    );
+}
 
                 // 3. Insert student notification
                 try (PreparedStatement ps =

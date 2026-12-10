@@ -16,11 +16,12 @@ function AdminDashboard() {
     mediumPriority: 0,
     lowPriority: 0,
     urgentPriority: 0,
+    overdue: 0,
   });
 
   const [categoryCounts, setCategoryCounts] = useState([]);
   const [buildingCounts, setBuildingCounts] = useState([]);
-const [recurringProblems, setRecurringProblems] = useState([]);
+  const [recurringProblems, setRecurringProblems] = useState([]);
 
   // Fetch dashboard data from Java backend
   useEffect(() => {
@@ -94,6 +95,7 @@ const [recurringProblems, setRecurringProblems] = useState([]);
   const pending = stats.pending;
   const progress = stats.progress;
   const resolved = stats.resolved;
+  const overdue = stats.overdue;
 
   // Priority statistics
   const highPriority = stats.highPriority;
@@ -208,17 +210,30 @@ const [recurringProblems, setRecurringProblems] = useState([]);
               <span className="stat-description">Currently being resolved</span>
             </div>
 
-            <div className="admin-stat-card">
-              <div className="admin-stat-top">
-                <div className="admin-stat-icon green">✓</div>
-                <span className="stat-arrow">↗</span>
+             <div className="admin-stat-card">
+                <div className="admin-stat-top">
+                  <div className="admin-stat-icon green">✓</div>
+                  <span className="stat-arrow">↗</span>
+                </div>
+                <p>Resolved</p>
+                <h2>{resolved}</h2>
+                <span className="stat-description">Successfully completed</span>
               </div>
-              <p>Resolved</p>
-              <h2>{resolved}</h2>
-              <span className="stat-description">Successfully completed</span>
-            </div>
-          </div>
-        </section>
+
+              {/* Overdue card */}
+              <div className="admin-stat-card">
+                <div className="admin-stat-top">
+                  <div className="admin-stat-icon gold">!</div>
+                  <span className="stat-arrow">↗</span>
+                </div>
+                <p>Overdue</p>
+                <h2>{overdue}</h2>
+                <span className="stat-description">
+                  Past their resolution deadline
+                </span>
+              </div>
+            </div> {/* admin-stats-grid closes here */}
+          </section>
 
         {/* Action Banner */}
         <section className="admin-action-banner">
@@ -438,6 +453,9 @@ const [recurringProblems, setRecurringProblems] = useState([]);
                       >
                         {complaint.status}
                       </span>
+                      {complaint.isOverdue && (
+                        <span className="admin-overdue-badge">Overdue</span>
+                      )}
                     </td>
                     <td>
                       <span className="admin-upvote-count">

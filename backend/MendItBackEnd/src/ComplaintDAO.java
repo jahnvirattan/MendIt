@@ -53,6 +53,7 @@ public class ComplaintDAO {
                         rs.getTimestamp("submitted_at").toString());
 
                 complaints.add(complaint);
+                complaint.put("isOverdue", rs.getBoolean("is_overdue"));
             }
 
         } catch (SQLException e) {
@@ -110,6 +111,70 @@ public class ComplaintDAO {
         } catch (SQLException e) {
             System.out.println("Error: " + e.getMessage());
             return false;
+        }
+    }
+        public void refreshOverdueFlags() throws SQLException {
+
+        String sql = """
+                UPDATE complaints c
+                SET is_overdue =
+                    CASE
+                        WHEN c.status = 'SUBMITTED'
+                            AND TIMESTAMPDIFF(
+                                HOUR,
+                                COALESCE(
+                                    (
+                                        SELECT MAX(h.created_at)
+                                        FROM complaint_action_history h
+                                        WHERE h.complaint_id = c.complaint_id
+                                        AND h.action_type = 'STATUS_CHANGED'
+                                    ),
+                                    c.submitted_at
+                                ),
+                                CURRENT_TIMESTAMP
+                            ) >= 24
+                        THEN TRUE
+
+                        WHEN c.status = 'UNDER_REVIEW'
+                            AND TIMESTAMPDIFF(
+                                HOUR,
+                                COALESCE(
+                                    (
+                                        SELECT MAX(h.created_at)
+                                        FROM complaint_action_history h
+                                        WHERE h.complaint_id = c.complaint_id
+                                        AND h.action_type = 'STATUS_CHANGED'
+                                    ),
+                                    c.submitted_at
+                                ),
+                                CURRENT_TIMESTAMP
+                            ) >= 48
+                        THEN TRUE
+
+                        WHEN c.status = 'IN_PROGRESS'
+                            AND TIMESTAMPDIFF(
+                                HOUR,
+                                COALESCE(
+                                    (
+                                        SELECT MAX(h.created_at)
+                                        FROM complaint_action_history h
+                                        WHERE h.complaint_id = c.complaint_id
+                                        AND h.action_type = 'STATUS_CHANGED'
+                                    ),
+                                    c.submitted_at
+                                ),
+                                CURRENT_TIMESTAMP
+                            ) >= 72
+                        THEN TRUE
+
+                        ELSE FALSE
+                    END
+                """;
+
+        try (Connection connection = DBConnection.getConnection();
+            PreparedStatement statement =
+                    connection.prepareStatement(sql)) {
+            statement.executeUpdate();
         }
     }
 }

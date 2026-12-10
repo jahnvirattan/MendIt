@@ -432,3 +432,113 @@
   transform: translateY(-2px);
   box-shadow: 0 5px 14px rgba(37, 70, 168, 0.2);
 }
+
+/* Action history panel */
+.action-history-section {
+  align-self: start;
+  min-width: 0;
+  margin-top: 0;
+  padding: 25px;
+  border: 1px solid #E8E3D8;
+  border-radius: 19px;
+  background: #FFFEFA;
+  box-shadow: 0 8px 25px rgba(25, 43, 85, 0.07);
+}
+
+.action-history-section > .details-divider {
+  display: none;
+}
+
+.action-history-section h3 {
+  margin: 0 0 18px;
+  color: var(--mendit-dark);
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.history-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.history-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+.history-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  bottom: 0;
+  left: 6px;
+  width: 2px;
+  background: #DCE7FA;
+}
+
+.history-dot {
+  z-index: 1;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-top: 15px;
+  border: 3px solid #E7EDFC;
+  border-radius: 50%;
+  background: var(--mendit-blue);
+}
+
+.history-entry {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 15px;
+  border: 1px solid #E6EAF4;
+  border-radius: 11px;
+  background: #F5F7FC;
+}
+
+.history-entry strong {
+  color: var(--mendit-dark);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.history-entry small {
+  color: var(--mendit-muted);
+  font-size: 11px;
+}
+
+.history-remark {
+  margin: 3px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--mendit-gold);
+  border-radius: 7px;
+  background: #FBF7E9;
+  color: #455675;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.action-history-section > p {
+  margin: 0;
+  padding: 15px;
+  border: 1px solid #E6EAF4;
+  border-radius: 11px;
+  background: #F5F7FC;
+  color: #71809D;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 550px) {
+  .action-history-section {
+    padding: 20px;
+  }
+}

@@ -1,4 +1,3 @@
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -22,6 +21,7 @@ public class AdminDashboard {
                 "SUM(UPPER(status) = 'PENDING') AS pending, " +
                 "SUM(UPPER(status) = 'IN PROGRESS') AS progress, " +
                 "SUM(UPPER(status) = 'RESOLVED') AS resolved, " +
+                "COALESCE(SUM(is_overdue = 1), 0) AS overdue, " +
                 "SUM(UPPER(priority) = 'HIGH' AND UPPER(status) != 'RESOLVED') AS highPriority, " +
                 "SUM(UPPER(priority) = 'MEDIUM' AND UPPER(status) != 'RESOLVED') AS mediumPriority, " +
                 "SUM(UPPER(priority) = 'LOW' AND UPPER(status) != 'RESOLVED') AS lowPriority, " +
@@ -37,6 +37,7 @@ public class AdminDashboard {
             stats.put("pending", rs.getInt("pending"));
             stats.put("progress", rs.getInt("progress"));
             stats.put("resolved", rs.getInt("resolved"));
+            stats.put("overdue", rs.getInt("overdue"));
 
             stats.put("highPriority", rs.getInt("highPriority"));
             stats.put("mediumPriority", rs.getInt("mediumPriority"));
@@ -62,13 +63,13 @@ public class AdminDashboard {
 
         String sql =""" 
                      SELECT c.complaint_id, c.title, c.category, c.building,
-                     c.floor, c.room_or_area, c.priority, c.status,
+                     c.floor, c.room_or_area, c.priority, c.status,c.is_overdue,
                     COUNT(cu.upvote_id) AS upvotes
                     FROM complaints c
                     LEFT JOIN complaint_upvotes cu
                     ON c.complaint_id = cu.complaint_id
                     GROUP BY c.complaint_id, c.title, c.category, c.building,
-                    c.floor, c.room_or_area, c.priority, c.status,
+                    c.floor, c.room_or_area, c.priority, c.status,c.is_overdue,
                     c.submitted_at
                     ORDER BY c.submitted_at DESC
                     LIMIT 5
@@ -97,6 +98,7 @@ public class AdminDashboard {
             complaint.put("location", location);
             complaint.put("priority", rs.getString("priority"));
             complaint.put("status", rs.getString("status"));
+            complaint.put("isOverdue", rs.getBoolean("is_overdue"));
             complaint.put("upvotes", rs.getInt("upvotes"));
 
             complaints.add(complaint);

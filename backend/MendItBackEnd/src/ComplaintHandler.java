@@ -1,7 +1,7 @@
 
 import com.sun.net.httpserver.HttpExchange;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
+import java.sql.SQLException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Map;
@@ -12,6 +12,9 @@ public class ComplaintHandler {
 
     ComplaintTransactionDAO transactionDAO =
             new ComplaintTransactionDAO();
+
+    ComplaintActionHistoryDAO historyDAO =
+        new ComplaintActionHistoryDAO();
 
     ObjectMapper mapper = new ObjectMapper();
 
@@ -24,6 +27,51 @@ public class ComplaintHandler {
         sendResponse(exchange, 200,
                 Map.of("success", true, "data", complaints));
     }
+
+    public void getComplaintHistory(HttpExchange exchange)
+        throws IOException {
+        try {
+                String query = exchange.getRequestURI().getQuery();
+
+                if (query == null || !query.startsWith("complaintId=")) {
+                sendResponse(exchange, 400, Map.of(
+                        "success", false,
+                        "message", "Complaint ID is required."
+                ));
+                return;
+                }
+
+                int complaintId = Integer.parseInt(
+                        query.substring("complaintId=".length())
+                );
+
+                if (complaintId <= 0) {
+                sendResponse(exchange, 400, Map.of(
+                        "success", false,
+                        "message", "Complaint ID must be positive."
+                ));
+                return;
+                }
+
+                var history = historyDAO.getHistory(complaintId);
+                sendResponse(exchange, 200, Map.of(
+                        "success", true,
+                        "data", history
+                ));
+
+        } catch (NumberFormatException e) {
+                sendResponse(exchange, 400, Map.of(
+                        "success", false,
+                        "message", "Invalid complaint ID."
+                ));
+        } catch (SQLException e) {
+                e.printStackTrace();
+                sendResponse(exchange, 500, Map.of(
+                        "success", false,
+                        "message", "Unable to load complaint history."
+                ));
+        }
+        }
 
     // UPDATE COMPLAINT STATUS, PRIORITY AND ADMIN NOTE
     // SEND ONE NOTIFICATION USING A TRANSACTION

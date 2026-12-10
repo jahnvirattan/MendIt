@@ -54,6 +54,7 @@ function AllComplaints() {
           floor: complaint.floor,
           photo_path: complaint.photo_path,
           submitted_at: complaint.submitted_at,
+          is_overdue: complaint.isOverdue,
         }));
 
         setComplaints(formattedComplaints);
@@ -296,6 +297,9 @@ function AllComplaints() {
                       >
                         {formatStatus(complaint.status)}
                       </span>
+                      {complaint.is_overdue && (
+                        <span className="overdue-badge">Overdue</span>
+                      )}
                     </td>
                     <td>
                       <span className="complaint-upvote-count">

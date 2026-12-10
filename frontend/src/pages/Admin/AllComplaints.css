@@ -451,3 +451,13 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+.overdue-badge {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: #fff0e3;
+  color: #a94b00;
+  font-size: 12px;
+  font-weight: 600;
+}

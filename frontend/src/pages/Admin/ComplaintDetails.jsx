@@ -22,6 +22,10 @@ function ComplaintDetails() {
   const [feedbackLoading, setFeedbackLoading] = useState(true);
   const [feedbackError, setFeedbackError] = useState("");
 
+  const [history, setHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+
   // Fetch the complete complaint using its ID
   useEffect(() => {
     const fetchComplaint = async () => {
@@ -113,12 +117,56 @@ function ComplaintDetails() {
 
     fetchFeedback();
   }, [complaint?.complaint_id]);
+  useEffect(() => {
+    if (!complaint?.complaint_id) return;
+
+    const fetchHistory = async () => {
+      setHistoryLoading(true);
+      setHistoryError("");
+
+      try {
+        const response = await fetch(
+          `http://localhost:8080/api/admin/complaints/history?complaintId=${complaint.complaint_id}`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Unable to load action history.");
+        }
+
+        setHistory(Array.isArray(result.data) ? result.data : []);
+      } catch (error) {
+        setHistoryError(error.message || "Unable to load action history.");
+      } finally {
+        setHistoryLoading(false);
+      }
+    };
+
+    fetchHistory();
+  }, [complaint?.complaint_id]);
 
   const formatStatus = (value) => {
     return String(value || "SUBMITTED")
       .replaceAll("_", " ")
       .toLowerCase()
       .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  };
+
+  const describeHistoryAction = (item) => {
+    if (item.actionType === "STATUS_CHANGED") {
+      return `Status: ${formatStatus(item.oldValue)} → ${formatStatus(item.newValue)}`;
+    }
+
+    if (item.actionType === "PRIORITY_CHANGED") {
+      return `Priority: ${item.oldValue || "Not set"} → ${item.newValue}`;
+    }
+
+    if (item.actionType === "REMARK_ADDED") {
+      return "Admin remark added";
+    }
+
+    return String(item.actionType || "Action").replaceAll("_", " ");
   };
 
   // SAVE ALL CHANGES AND SEND ONE NOTIFICATION
@@ -370,7 +418,38 @@ function ComplaintDetails() {
             </div>
 
           </section>
+          <div className="action-history-section">
+            <div className="details-divider"></div>
+            <h3>Action History</h3>
 
+            {historyLoading ? (
+              <p>Loading action history...</p>
+            ) : historyError ? (
+              <p>{historyError}</p>
+            ) : history.length > 0 ? (
+              <ol className="history-timeline">
+                {history.map((item) => (
+                  <li className="history-item" key={item.historyId}>
+                    <span className="history-dot"></span>
+
+                    <div className="history-entry">
+                      <strong>{describeHistoryAction(item)}</strong>
+
+                      {item.actionType === "REMARK_ADDED" && item.newValue && (
+                        <p className="history-remark">{item.newValue}</p>
+                      )}
+
+                      <small>
+                        {item.actorRole || "System"} · {item.createdAt || "Time unavailable"}
+                      </small>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p>No actions recorded yet.</p>
+            )}
+          </div>
           <aside className="update-card">
 
             <div className="update-card-heading">

@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS complaints (
     priority VARCHAR(20) NOT NULL,
     status VARCHAR(20) NOT NULL,
     admin_note TEXT,
+    is_overdue BOOLEAN NOT NULL DEFAULT FALSE,
 
     submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -69,7 +70,31 @@ CREATE TABLE IF NOT EXISTS complaints (
 
 
 -- =========================================
--- 3. FEEDBACK TABLE
+-- 3. Complaint_Action_history TABLE
+-- =========================================
+
+
+CREATE TABLE IF NOT EXISTS complaint_action_history (
+    history_id INT NOT NULL AUTO_INCREMENT,
+    complaint_id INT NOT NULL,
+    action_type VARCHAR(40) NOT NULL,
+    old_value TEXT NULL,
+    new_value TEXT NULL,
+    actor_role VARCHAR(20) NOT NULL,
+    actor_id INT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (history_id),
+    INDEX idx_history_complaint_time (complaint_id, created_at),
+
+    CONSTRAINT fk_history_complaint
+        FOREIGN KEY (complaint_id)
+        REFERENCES complaints(complaint_id)
+);
+
+
+-- =========================================
+-- 4. FEEDBACK TABLE
 -- =========================================
 
 CREATE TABLE IF NOT EXISTS feedback (
