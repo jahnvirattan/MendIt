@@ -18,8 +18,8 @@ public class AdminDashboard {
 
         String sql = "SELECT " +
                 "COUNT(*) AS total, " +
-                "SUM(UPPER(status) = 'PENDING') AS pending, " +
-                "SUM(UPPER(status) = 'IN PROGRESS') AS progress, " +
+                "SUM(UPPER(status) IN ('SUBMITTED', 'UNDER_REVIEW', 'ON_HOLD')) AS pending, " +
+                "SUM(UPPER(status) = 'IN_PROGRESS') AS progress, " +
                 "SUM(UPPER(status) = 'RESOLVED') AS resolved, " +
                 "COALESCE(SUM(is_overdue = 1), 0) AS overdue, " +
                 "SUM(UPPER(priority) = 'HIGH' AND UPPER(status) != 'RESOLVED') AS highPriority, " +
@@ -52,7 +52,6 @@ public class AdminDashboard {
         return stats;
     }
 
-
     // Get recent complaints
     public List<Map<String, Object>> getRecentComplaints()
             throws SQLException {
@@ -61,19 +60,19 @@ public class AdminDashboard {
 
         Connection con = DBConnection.getConnection();
 
-        String sql =""" 
-                     SELECT c.complaint_id, c.title, c.category, c.building,
-                     c.floor, c.room_or_area, c.priority, c.status,c.is_overdue,
-                    COUNT(cu.upvote_id) AS upvotes
-                    FROM complaints c
-                    LEFT JOIN complaint_upvotes cu
-                    ON c.complaint_id = cu.complaint_id
-                    GROUP BY c.complaint_id, c.title, c.category, c.building,
-                    c.floor, c.room_or_area, c.priority, c.status,c.is_overdue,
-                    c.submitted_at
-                    ORDER BY c.submitted_at DESC
-                    LIMIT 5
-                    """;
+        String sql = """
+                 SELECT c.complaint_id, c.title, c.category, c.building,
+                 c.floor, c.room_or_area, c.priority, c.status,c.is_overdue,
+                COUNT(cu.upvote_id) AS upvotes
+                FROM complaints c
+                LEFT JOIN complaint_upvotes cu
+                ON c.complaint_id = cu.complaint_id
+                GROUP BY c.complaint_id, c.title, c.category, c.building,
+                c.floor, c.room_or_area, c.priority, c.status,c.is_overdue,
+                c.submitted_at
+                ORDER BY c.submitted_at DESC
+                LIMIT 5
+                """;
 
         PreparedStatement ps = con.prepareStatement(sql);
         ResultSet rs = ps.executeQuery();
