@@ -14,7 +14,42 @@ public class ComplaintSimilarityService {
     // Minimum similarity percentage required for a match
     private static final double SIMILARITY_THRESHOLD = 40.0;
 
-    // Find similar complaints and sort them by similarity
+    // NEW: Find duplicate complaints submitted by the SAME student
+    public Map<String, Object> findDuplicateComplaint(
+            StudentComplaint newComplaint) throws SQLException {
+
+        List<StudentComplaint> existingComplaints =
+                complaintDAO.getStudentExistingComplaints(
+                        newComplaint.getCategory(),
+                        newComplaint.getBuilding(),
+                        newComplaint.getStudentId()
+                );
+
+        Map<String, Object> duplicateComplaint = null;
+        double highestSimilarity = SIMILARITY_THRESHOLD;
+
+        for (StudentComplaint existing : existingComplaints) {
+
+            double similarity = calculateSimilarity(
+                    newComplaint,
+                    existing
+            );
+
+            if (similarity >= highestSimilarity) {
+
+                highestSimilarity = similarity;
+
+                duplicateComplaint = createComplaintResult(
+                        existing,
+                        similarity
+                );
+            }
+        }
+
+        return duplicateComplaint;
+    }
+
+    // Find similar complaints submitted by OTHER students
     public List<Map<String, Object>> findSimilarComplaints(
             StudentComplaint newComplaint) throws SQLException {
 
@@ -37,19 +72,9 @@ public class ComplaintSimilarityService {
 
             if (similarity >= SIMILARITY_THRESHOLD) {
 
-                Map<String, Object> result = new HashMap<>();
-
-                result.put("complaintId", existing.getComplaintId());
-                result.put("title", existing.getTitle());
-                result.put("description", existing.getDescription());
-                result.put("category", existing.getCategory());
-                result.put("building", existing.getBuilding());
-                result.put("floor", existing.getFloor());
-                result.put("roomOrArea", existing.getRoomOrArea());
-                result.put("status", existing.getStatus());
-                result.put("similarity", Math.round(similarity));
-
-                similarComplaints.add(result);
+                similarComplaints.add(
+                        createComplaintResult(existing, similarity)
+                );
             }
         }
 
@@ -62,6 +87,26 @@ public class ComplaintSimilarityService {
         );
 
         return similarComplaints;
+    }
+
+    // Create complaint details for the response
+    private Map<String, Object> createComplaintResult(
+            StudentComplaint existing,
+            double similarity) {
+
+        Map<String, Object> result = new HashMap<>();
+
+        result.put("complaintId", existing.getComplaintId());
+        result.put("title", existing.getTitle());
+        result.put("description", existing.getDescription());
+        result.put("category", existing.getCategory());
+        result.put("building", existing.getBuilding());
+        result.put("floor", existing.getFloor());
+        result.put("roomOrArea", existing.getRoomOrArea());
+        result.put("status", existing.getStatus());
+        result.put("similarity", Math.round(similarity));
+
+        return result;
     }
 
     // Calculate similarity using text and location

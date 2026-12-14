@@ -12,6 +12,7 @@ function getStudentId() {
     return null;
   }
 }
+
 function readPhotoAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -45,6 +46,7 @@ function SubmitComplaint() {
       [e.target.name]: e.target.value,
     });
   };
+
   const submitComplaint = async () => {
     const studentId = getStudentId();
 
@@ -114,13 +116,17 @@ function SubmitComplaint() {
       alert(error.message || "Unable to connect to the server.");
     }
   };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     const studentId = getStudentId();
+
     if (!studentId) {
       alert("Please log in again before submitting a complaint.");
       return;
     }
+
     try {
       const response = await fetch(
         "http://localhost:8080/api/student/complaints/check-similarity",
@@ -147,6 +153,16 @@ function SubmitComplaint() {
         throw new Error(data.message || "Could not check similar complaints.");
       }
 
+      // Check whether this student has already submitted
+      // a similar complaint.
+      if (data.hasDuplicateComplaint) {
+        alert(
+          "You have already submitted a similar complaint. Please check your existing complaints.",
+        );
+        return;
+      }
+
+      // Preserve the existing similarity modal for other students' complaints.
       if (data.hasSimilarComplaints) {
         setSimilarComplaints(data.similarComplaints);
         setShowSimilarity(true);
@@ -157,6 +173,7 @@ function SubmitComplaint() {
       alert(error.message || "Unable to connect to the server.");
     }
   };
+
   return (
     <div className="complaint-page">
       <div className="complaint-container">
@@ -170,6 +187,7 @@ function SubmitComplaint() {
             </p>
           </div>
         </header>
+
         <div className="form-layout">
           <form className="complaint-form" onSubmit={handleSubmit}>
             <div className="form-title">
@@ -182,6 +200,7 @@ function SubmitComplaint() {
                 <i className="fa-solid fa-pen-to-square"></i>
               </span>
             </div>
+
             <div className="form-group">
               <label>Complaint Title *</label>
               <input
@@ -262,7 +281,9 @@ function SubmitComplaint() {
                 />
               </div>
             </div>
+
             <h2 className="location-heading">Attach a Photo</h2>
+
             <div className="form-group">
               <label>Upload Image(Optional)</label>
               <input
@@ -271,6 +292,7 @@ function SubmitComplaint() {
                 accept="image/png,image/jpeg,image/webp"
                 onChange={(e) => setPhoto(e.target.files[0] || null)}
               />
+
               {photo && <p className="file-name">{photo.name}</p>}
             </div>
 
@@ -336,6 +358,7 @@ function SubmitComplaint() {
           </aside>
         </div>
       </div>
+
       {showSimilarity && (
         <ComplaintSimilarity
           similarComplaints={similarComplaints}
@@ -374,4 +397,5 @@ function SubmitComplaint() {
     </div>
   );
 }
+
 export default SubmitComplaint;
