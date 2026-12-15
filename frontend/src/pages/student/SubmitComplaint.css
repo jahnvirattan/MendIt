@@ -158,9 +158,38 @@
 }
 
 .form-group input[type="file"] {
+  box-sizing: border-box;
   width: 100%;
+  min-height: 50px;
+  padding: 7px 9px;
+  border: 1px solid #dfe3eb;
+  border-radius: 9px;
+  background: #fff;
   color: #68748b;
   font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group input[type="file"]:focus {
+  outline: none;
+  border-color: #5279d8;
+  box-shadow: 0 0 0 3px rgba(82, 121, 216, 0.13);
+}
+
+.form-group input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 7px;
+  background: #edf2ff;
+  color: #2448a8;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form-group input[type="file"]::file-selector-button:hover {
+  background: #dfe8ff;
 }
 
 .file-name {
@@ -328,24 +357,53 @@
   margin-top: 8px;
 }
 
+.selected-photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border: 1px solid #dfe3eb;
+  border-radius: 10px;
+  background: #fbfcff;
+}
+
 .selected-photo .file-name {
   flex: 1;
+  min-width: 0;
   margin: 0;
+  color: #53627c;
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 
 .remove-photo-button {
-  width: 34px;
-  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
-  border: 1px solid #f0caca;
-  border-radius: 50%;
+  border: 1px solid #e7c3c3;
+  border-radius: 10px;
   background: #fff4f4;
   color: #b42318;
+  font-size: 15px;
   cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease, transform 0.2s ease;
 }
 
 .remove-photo-button:hover {
+  border-color: #b42318;
   background: #b42318;
   color: #fff;
+  transform: translateY(-1px);
+}
+
+.remove-photo-button:focus-visible {
+  outline: 3px solid rgba(180, 35, 24, 0.2);
+  outline-offset: 2px;
 }
