@@ -46,6 +46,13 @@ function SubmitComplaint() {
       [e.target.name]: e.target.value,
     });
   };
+  const removePhoto = () => {
+    setPhoto(null);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   const submitComplaint = async () => {
     const studentId = getStudentId();
@@ -293,7 +300,21 @@ function SubmitComplaint() {
                 onChange={(e) => setPhoto(e.target.files[0] || null)}
               />
 
-              {photo && <p className="file-name">{photo.name}</p>}
+              {photo && (
+                <div className="selected-photo">
+                  <p className="file-name">{photo.name}</p>
+
+                  <button
+                    type="button"
+                    className="remove-photo-button"
+                    onClick={removePhoto}
+                    aria-label="Remove selected photo"
+                    title="Remove photo"
+                  >
+                    <i className="fa-solid fa-trash-can" aria-hidden="true"></i>
+                  </button>
+                </div>
+              )}
             </div>
 
             <button type="submit" className="submit-button">
