@@ -20,6 +20,7 @@ function AdminDashboard() {
   });
 
   const [categoryCounts, setCategoryCounts] = useState([]);
+  const [statusCounts, setStatusCounts] = useState([]);
   const [buildingCounts, setBuildingCounts] = useState([]);
   const [recurringProblems, setRecurringProblems] = useState([]);
 
@@ -41,6 +42,9 @@ function AdminDashboard() {
         const categoryResponse = await fetch(
           "http://localhost:8080/api/admin/reports/categories",
         );
+        const statusResponse = await fetch(
+          "http://localhost:8080/api/admin/reports/status",
+        );
         const buildingResponse = await fetch(
         "http://localhost:8080/api/admin/reports/buildings",
         );
@@ -52,6 +56,7 @@ function AdminDashboard() {
         const statsData = await statsResponse.json();
         const complaintsData = await complaintsResponse.json();
         const categoryData = await categoryResponse.json();
+        const statusData = await statusResponse.json();
         const buildingData = await buildingResponse.json();
         const recurringData = await recurringResponse.json();
 
@@ -59,6 +64,7 @@ function AdminDashboard() {
       !statsResponse.ok ||
       !complaintsResponse.ok ||
       !categoryResponse.ok ||
+      !statusResponse.ok ||
       !buildingResponse.ok ||
       !recurringResponse.ok) {
       throw new Error("Failed to fetch dashboard data");
@@ -68,6 +74,7 @@ function AdminDashboard() {
       !statsData.success ||
       !complaintsData.success ||
       !categoryData.success ||
+      !statusData.success ||
       !buildingData.success ||
       !recurringData.success) {
   throw new Error("Backend could not return dashboard data");
@@ -80,6 +87,7 @@ function AdminDashboard() {
 
         setComplaints(complaintsData.data);
         setCategoryCounts(categoryData.data);
+        setStatusCounts(statusData.data);
         setBuildingCounts(buildingData.data);
         setRecurringProblems(recurringData.data);
       } catch (error) {
@@ -327,6 +335,43 @@ function AdminDashboard() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* Status-wise Analytics */}
+        <section className="admin-category-section">
+          <div className="section-heading">
+            <p className="section-eyebrow">COMPLAINT PROGRESS</p>
+            <h2>Status-wise Complaints</h2>
+            <p>See how complaints are distributed across different statuses.</p>
+          </div>
+
+          <div className="category-card">
+            {statusCounts.length > 0 ? (
+              statusCounts.map((item) => (
+                <div className="category-item" key={item.status}>
+                  <div className="category-info">
+                    <span>{item.status.replaceAll("_", " ")}</span>
+                    <span>{item.count}</span>
+                  </div>
+
+                  <div className="category-track">
+                    <div
+                      className="category-fill"
+                      style={{
+                        width: `${
+                          (item.count /
+                            Math.max(...statusCounts.map((s) => s.count))) *
+                          100
+                        }%`,
+                      }}
+                    ></div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p>No status reports available.</p>
+            )}
           </div>
         </section>
 
